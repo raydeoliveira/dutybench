@@ -1,6 +1,6 @@
 # DutyBench
 
-> **Product Hub:** [raymonddeoliveira.com/software#dutybench](https://www.raymonddeoliveira.com/software#dutybench) · **Glama MCP:** [glama.ai/mcp/servers/raydeoliveira/dutybench](https://glama.ai/mcp/servers/raydeoliveira/dutybench) · **Official MCP Registry:** [io.github.raydeoliveira/dutybench-firmware-power](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fdutybench-firmware-power/versions/latest) · **Homebrew:** `brew install raydeoliveira/tap/dutybench` · **Skill:** `npx skills add raydeoliveira/dutybench`
+> **Product Hub:** [raymonddeoliveira.com/software#dutybench](https://www.raymonddeoliveira.com/software#dutybench) · **Glama MCP:** [glama.ai/mcp/servers?query=author%3Araydeoliveira](https://glama.ai/mcp/servers?query=author%3Araydeoliveira) · **Official MCP Registry:** [io.github.raydeoliveira/dutybench-firmware-power](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.raydeoliveira%2Fdutybench-firmware-power/versions/latest) · **Homebrew:** `brew install raydeoliveira/tap/dutybench` · **Skill:** `npx skills add raydeoliveira/dutybench`
 
 **Did a firmware update increase battery drain, or did the sensor wake up during one recording?** DutyBench compares current draw in matching operating phases. Use it from a terminal, CI job or local MCP client. It reads saved measurements on your computer and takes no action on the device.
 
