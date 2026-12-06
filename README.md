@@ -4,7 +4,7 @@
 
 **Did a firmware update increase battery drain, or did the sensor wake up during one recording?** DutyBench compares current draw in matching operating phases. Use it from a terminal, CI job or local MCP client. It reads saved measurements on your computer and takes no action on the device.
 
-[Download the free evaluation](https://github.com/raydeoliveira/dutybench/releases/tag/v0.1.0) (`dutybench-0.1.0.zip` or desktop `.mcpb`) or install via Homebrew (`brew tap raydeoliveira/tap && brew install dutybench`). Python 3.11 or later is the only runtime requirement. The examples run without a meter, account or package installation.
+[Download the free evaluation](https://github.com/raydeoliveira/dutybench/releases/tag/v0.1.0) (`dutybench-0.1.0.zip` or desktop `.mcpb`) or install via Homebrew (`brew install raydeoliveira/tap/dutybench`). Python 3.11 or later is the only runtime requirement. The examples run without a meter, account or package installation.
 
 ## Try two firmware comparisons
 
