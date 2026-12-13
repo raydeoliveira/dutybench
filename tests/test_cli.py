@@ -143,6 +143,21 @@ class EntryPointsTests(unittest.TestCase):
         self.assertEqual(error["error"]["code"], -32700)
         self.assertEqual(hello["id"], 0)
 
+    def test_mcp_accepts_2025_03_26_and_inline_schema_annotations(self) -> None:
+        requests = [
+            rpc("initialize", 1, protocolVersion="2025-03-26"),
+            rpc("tools/list", 2),
+        ]
+        session = invoke("mcp", stdin="\n".join(map(json.dumps, requests)) + "\n")
+        self.assertEqual((session.returncode, session.stderr), (0, ""))
+        hello, listing = map(json.loads, session.stdout.splitlines())
+        self.assertEqual(hello["result"]["protocolVersion"], "2025-03-26")
+        tool, = listing["result"]["tools"]
+        self.assertIn("title", tool["annotations"])
+        self.assertNotIn("$defs", tool["inputSchema"])
+        for prop in tool["inputSchema"]["properties"].values():
+            self.assertTrue(prop.get("description"))
+
 
 if __name__ == "__main__":
     unittest.main()

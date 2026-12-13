@@ -14,7 +14,7 @@ from dutybench_core import compare
 VERSION = "0.1.0"
 MAX_CAPTURE_BYTES = 8 * 1024 * 1024
 MAX_REQUEST_BYTES = 2 * MAX_CAPTURE_BYTES + 1024 * 1024
-PROTOCOLS = ("2025-11-25", "2025-06-18")
+PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26")
 TOOL_NAME = "dutybench_compare"
 
 NAME = {"type": "string", "minLength": 1, "maxLength": 128,
@@ -49,16 +49,17 @@ CAPTURE_SCHEMA = {
 }
 TOOL = {
     "name": TOOL_NAME, "title": "Compare measured firmware power",
-    "description": "Compare baseline and candidate phase-labelled current summaries at a budget in percent. "
-                   "Returns within_budget, regression or inconclusive and the evidence for each phase. "
-                   "Pass two inline JSON objects.",
+    "description": "Compare baseline and candidate phase-labelled firmware current summaries against a percent regression budget (read-only, deterministic, inline JSON only — touches zero files or hardware). "
+                   "Returns structuredContent and JSON text with verdict ('within_budget', 'regression', or 'inconclusive') and per-phase evidence, or isError:true on invalid captures or unknown arguments.",
     "inputSchema": {
         "type": "object", "required": ["baseline", "candidate"], "additionalProperties": False,
-        "$defs": {"capture": CAPTURE_SCHEMA},
-        "properties": {"baseline": {"$ref": "#/$defs/capture"}, "candidate": {"$ref": "#/$defs/capture"},
-                       "budget_pct": {**NONNEGATIVE, "default": 5}},
+        "properties": {
+            "baseline": {**CAPTURE_SCHEMA, "description": "Baseline capture object (schema_version:1, label, conditions, windows)."},
+            "candidate": {**CAPTURE_SCHEMA, "description": "Candidate capture object to compare against baseline under matching conditions."},
+            "budget_pct": {**NONNEGATIVE, "default": 5, "description": "Maximum allowed regression percentage per phase before verdict becomes 'regression' (default 5%).", "examples": [5]},
+        },
     },
-    "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
+    "annotations": {"title": "Compare Measured Firmware Power", "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
 }
 
 
@@ -116,8 +117,11 @@ def _dispatch(request: Any, initialized: bool) -> tuple[dict | None, bool]:
         if initialized:
             return _error(ident, -32600, "Session already initialized"), initialized
         version = params.get("protocolVersion")
-        if not isinstance(version, str) or not all(isinstance(params.get(k), dict) for k in ("clientInfo", "capabilities")):
-            return _error(ident, -32602, "initialize needs protocolVersion, clientInfo and capabilities"), initialized
+        if version is not None and not isinstance(version, str):
+            return _error(ident, -32602, "initialize protocolVersion must be a string"), initialized
+        for k in ("clientInfo", "capabilities"):
+            if k in params and params[k] is not None and not isinstance(params[k], dict):
+                return _error(ident, -32602, f"initialize {k} must be an object"), initialized
         result = {"protocolVersion": version if version in PROTOCOLS else PROTOCOLS[0],
                   "serverInfo": {"name": "dutybench", "version": VERSION}, "capabilities": {"tools": {}}}
         initialized = True
